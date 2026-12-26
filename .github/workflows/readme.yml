@@ -2,7 +2,7 @@ name: Update Readme
 
 on:
   push:
-    branches: [ master ]
+    branches: [ main ]
     paths:
       - 'README.md'
 
