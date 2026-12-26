@@ -3,9 +3,9 @@
 Contributors: maduka
 Tags: ezcash, woocommerce, dialog, etisalat, hutch, payment, payment gateway, ipg, mobile payment, emoney, ewallet, lkr, rs, rupees, srilanka
 Requires at least: 4.4
-Tested up to: 5.7
-Requires PHP: 5.6
-Stable tag: 1.0.7
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.0.8
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -116,6 +116,11 @@ _You can select the radio button next to eZ Cash from the list of payment gatewa
 
 
 == Changelog ==
+
+__1.0.8__  
+Release Date: December 26, 2026
+
+* Tested with the latest WordPress (7.2)
 
 __1.0.7__  
 Release Date: June 15, 2021
