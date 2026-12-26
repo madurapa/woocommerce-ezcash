@@ -14,8 +14,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Generate readme.txt
+      - name: Generate readme.txt from README.md
         uses: tarosky/workflows/actions/wp-readme@main
+
+      - name: Generate license.txt from LICENSE
+        run: |
+          if [ -f LICENSE ]; then cp LICENSE license.txt; fi
 
       - name: WordPress Plugin Deploy
         id: deploy
