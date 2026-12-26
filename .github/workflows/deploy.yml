@@ -6,27 +6,28 @@ permissions:
 on:
   release:
     types: [published]
-    
+
 jobs:
-  tag:
+  deploy:
     name: New release
     runs-on: ubuntu-latest
-    
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v7
-        
-    - name: WordPress Plugin Deploy
-      id: deploy
-      uses: 10up/action-wordpress-plugin-deploy@stable
-      with:
-        generate-zip: true
-      env:
-        SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-        SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-        SLUG: dialog-ez-cash-payment-gateway-for-woocommerce
-        
-    - name: Upload release asset
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: gh release upload "${{ github.event.release.tag_name }}" dialog-ez-cash-payment-gateway-for-woocommerce.zip --clobber
+      - uses: actions/checkout@v7
+
+      - name: Generate readme.txt
+        uses: tarosky/workflows/actions/wp-readme@main
+
+      - name: WordPress Plugin Deploy
+        id: deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          generate-zip: true
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: dialog-ez-cash-payment-gateway-for-woocommerce
+
+      - name: Upload release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dialog-ez-cash-payment-gateway-for-woocommerce.zip --clobber
