@@ -2,7 +2,7 @@
 
 <!-- only:wp>
 Contributors: maduka
-Tags: ezcash, woocommerce, dialog, etisalat, hutch, payment, payment gateway, ipg, mobile payment, emoney, ewallet, lkr, rs, rupees, srilanka
+Tags: ezcash, woocommerce, dialog, etisalat, hutch
 Requires at least: 4.4
 Tested up to: 7.2
 Requires PHP: 7.4
