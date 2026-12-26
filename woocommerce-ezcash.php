@@ -3,12 +3,14 @@
  * Plugin Name: eZ Cash for Woocommerce
  * Plugin URI: https://wordpress.org/plugins/dialog-ez-cash-payment-gateway-for-woocommerce
  * Description: Dialog eZ Cash WooCommerce Payment Gateway allows you to accept payments via Dialog, Etisalat and Hutch mobile phones.
- * Version: 1.0.8
+ * Version: 1.0.9
  * Author: Maduka Jayalath
  * Author URI: https://github.com/madurapa/woocommerce-ezcash
  * License: GPL-3.0+
  * License URI: http://www.gnu.org/licenses/gpl-3.0.txt
  * GitHub Plugin URI: https://github.com/madurapa/woocommerce-ezcash
+ * Text Domain: woothemes
+ * Requires at least: 4.6
  * WC requires at least: 3.1
  * WC tested up to: 7.2
  **/
@@ -18,6 +20,8 @@ include(plugin_dir_path(__FILE__) . 'includes/phpseclib/Math/BigInteger.php');
 
 if (!defined('ABSPATH'))
     exit;
+
+load_plugin_textdomain('woothemes', false, dirname(__FILE__));
 
 add_action('plugins_loaded', 'mj_wc_ezcash_init', 0);
 
@@ -228,6 +232,9 @@ function mj_wc_ezcash_init()
 
             if (is_checkout_pay_page() && get_query_var('order-pay')) {
 
+                if (!isset($_GET['key'])) {
+                    return;
+                }
                 $order_key = urldecode($_GET['key']);
                 $order_id = absint(get_query_var('order-pay'));
                 $order = wc_get_order($order_id);
@@ -269,61 +276,79 @@ function mj_wc_ezcash_init()
          **/
         function response_page()
         {
-            $decrypted = '';
-            $encrypted = $_POST['merchantReciept'];
+            if (!isset($_POST['merchantReciept']) || !is_string($_POST['merchantReciept'])) {
+                wp_redirect(wc_get_page_permalink('checkout'));
+                exit;
+            }
+
             $rsa = new Crypt_RSA();
             $rsa->loadKey($this->private_key);
             $privateKey = $rsa->getPrivateKey();
-            $encrypted = base64_decode($encrypted);
+            $encrypted = base64_decode($_POST['merchantReciept']);
 
+            $decrypted = '';
             if (!openssl_private_decrypt($encrypted, $decrypted, $privateKey)) {
-                wp_die(__('Failed to encrypt data', 'woothemes'));
-            } else {
-                $decrypted_array = explode('|', $decrypted);
-                if (is_array($decrypted_array) && count($decrypted_array) > 0) {
-
-                    $transaction_id = $decrypted_array[0];
-                    $order_id = (int)substr($transaction_id, 0, strrpos($transaction_id, '_'));
-                    $status_code = $decrypted_array[1];
-                    $status_description = $decrypted_array[2];
-                    $transaction_amount = $decrypted_array[3];
-                    $merchant_code = $decrypted_array[4];
-                    $wallet_reference_id = $decrypted_array[5];
-
-                    $order = wc_get_order($order_id);
-
-                    if ($order && $this->merchant_code == $merchant_code && $status_code == 2) {
-                        $order_total = $order->get_total();
-                        if ($transaction_amount < $order_total) {
-                            $order->update_status('on-hold', '');
-                            add_post_meta($order_id, '_transaction_id', $transaction_id, true);
-                            $order->add_order_note('Look into this order. This order is currently on hold. Reason: Amount paid is less than the order amount. Amount Paid was Rs ' . $transaction_amount . ' while the order amount is Rs ' . $order_total . '.');
-                            $order->reduce_order_stock();
-                            $notice = __('Thank you for shopping with us. The payment was successful, but the amount paid is not the same as the order amount. Your order is currently on-hold. Kindly contact us for more information regarding your order and payment status.', 'woothemes');
-                            wc_add_notice($notice, 'notice');
-                        } else {
-                            $order->payment_complete($transaction_id);
-                            $order->add_order_note(__('eZ Cash payment completed'));
-                        }
-
-                        add_post_meta($order_id, '_wallet_reference_id', $wallet_reference_id, true);
-                        $order->add_order_note(sprintf('Transaction ID: %s', $transaction_id));
-                        $order->add_order_note(sprintf('Wallet Reference ID: %s', $wallet_reference_id));
-
-                        wc_empty_cart();
-                        wp_redirect($this->get_return_url($order));
-                        exit;
-
-                    } else if ($order && $this->merchant_code == $merchant_code) {
-                        $order->update_status('failed');
-                        $order->add_order_note(sprintf('Transaction ID: %s', $transaction_id));
-                        $order->add_order_note($status_description);
-                        wc_add_notice(__('Payment error: ', 'woothemes') . $status_description, 'error');
-                    }
-                }
+                wp_die(__('Failed to decrypt data', 'woothemes'));
             }
 
-            wp_redirect(wc_get_page_permalink('checkout'));
+            $decrypted_array = explode('|', $decrypted);
+            if (!is_array($decrypted_array) || count($decrypted_array) < 6) {
+                wp_redirect(wc_get_page_permalink('checkout'));
+                exit;
+            }
+
+            $transaction_id = $decrypted_array[0];
+            $status_code = $decrypted_array[1];
+            $status_description = $decrypted_array[2];
+            $transaction_amount = $decrypted_array[3];
+            $merchant_code = $decrypted_array[4];
+            $wallet_reference_id = $decrypted_array[5];
+
+            if (!is_string($transaction_id) || !is_numeric($transaction_amount)) {
+                wp_redirect(wc_get_page_permalink('checkout'));
+                exit;
+            }
+
+            $order_id = (int)substr($transaction_id, 0, strrpos($transaction_id, '_'));
+            $order = wc_get_order($order_id);
+
+            // only process receipts for orders of this gateway that are still unpaid
+            if (!$order || $order->get_payment_method() !== $this->id || $this->merchant_code != $merchant_code || !in_array($order->get_status(), array('pending', 'on-hold'), true)) {
+                wp_redirect(wc_get_page_permalink('checkout'));
+                exit;
+            }
+
+            if ((int)$status_code !== 2) {
+                $order->update_status('failed');
+                $order->add_order_note(sprintf('Transaction ID: %s', $transaction_id));
+                $order->add_order_note($status_description);
+                wc_add_notice(__('Payment error: ', 'woothemes') . $status_description, 'error');
+                wp_redirect(wc_get_page_permalink('checkout'));
+                exit;
+            }
+
+            $order_total = $order->get_total();
+            if ((float)$transaction_amount < (float)$order_total) {
+                $order->update_status('on-hold', '');
+                $order->add_order_note('Look into this order. This order is currently on hold. Reason: Amount paid is less than the order amount. Amount Paid was Rs ' . $transaction_amount . ' while the order amount is Rs ' . $order_total . '.');
+                $order->reduce_order_stock();
+                $notice = __('Thank you for shopping with us. The payment was successful, but the amount paid is not the same as the order amount. Your order is currently on-hold. Kindly contact us for more information regarding your order and payment status.', 'woothemes');
+                wc_add_notice($notice, 'notice');
+            } else {
+                $order->payment_complete($transaction_id);
+                $order->add_order_note(__('eZ Cash payment completed'));
+            }
+
+            // persist receipt metadata on the order object
+            $order->update_meta_data('_transaction_id', $transaction_id);
+            $order->update_meta_data('_wallet_reference_id', $wallet_reference_id);
+            $order->save();
+
+            $order->add_order_note(sprintf('Transaction ID: %s', $transaction_id));
+            $order->add_order_note(sprintf('Wallet Reference ID: %s', $wallet_reference_id));
+
+            wc_empty_cart();
+            wp_redirect($this->get_return_url($order));
             exit;
         }
 
