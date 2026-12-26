@@ -2,10 +2,10 @@
 
 Contributors: maduka
 Tags: ezcash, woocommerce, dialog, etisalat, hutch
-Requires at least: 4.4
+Requires at least: 4.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -121,6 +121,11 @@ __1.0.8__
 Release Date: December 26, 2026
 
 * Tested with the latest WordPress (7.2)
+
+__1.0.9__  
+Release Date: December 26, 2026
+
+* Security: response_page() now validates the decrypted bank receipt (payload must contain at least 6 fields, transaction id/amount type-checked) and only processes receipts for orders of this gateway that are still pending/on-hold; already completed/failed orders are ignored, preventing replayed or duplicate receipts. receipt_page() also guards against a missing order key.
 
 __1.0.7__  
 Release Date: June 15, 2021
