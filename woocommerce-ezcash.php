@@ -3,7 +3,7 @@
  * Plugin Name: eZ Cash for Woocommerce
  * Plugin URI: https://wordpress.org/plugins/dialog-ez-cash-payment-gateway-for-woocommerce
  * Description: Dialog eZ Cash WooCommerce Payment Gateway allows you to accept payments via Dialog, Etisalat and Hutch mobile phones.
- * Version: 1.0.11
+ * Version: 1.0.12
  * Author: Maduka Jayalath
  * Author URI: https://github.com/madurapa/woocommerce-ezcash
  * License: GPL-3.0+

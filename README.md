@@ -6,7 +6,7 @@ Tags: ezcash, woocommerce, dialog, etisalat, hutch
 Requires at least: 4.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 <!-- /only:wp -->
@@ -128,6 +128,10 @@ _You can select the radio button next to eZ Cash from the list of payment gatewa
 <!-- /only:github -->
 
 ## Changelog
+
+### 1.0.12 - December 26, 2026
+
+* Refactor: Remove phpseclib dependency (~40 files), PHP 8.2 compatibility, native openssl encryption, typed properties, security hardening (nonce verification, input sanitization, output escaping), modern WooCommerce API syntax.
 
 ### 1.0.11 - December 26, 2026
 
