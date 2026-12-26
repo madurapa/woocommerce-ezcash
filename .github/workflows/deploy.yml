@@ -1,5 +1,8 @@
 name: Deploy to WordPress.org
 
+permissions:
+  contents: write
+
 on:
   release:
     types: [published]
@@ -24,11 +27,6 @@ jobs:
         SLUG: dialog-ez-cash-payment-gateway-for-woocommerce
         
     - name: Upload release asset
-      uses: actions/upload-release-asset@v1
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ github.event.release.upload_url }}
-        asset_path: ${{github.workspace}}/dialog-ez-cash-payment-gateway-for-woocommerce.zip
-        asset_name: dialog-ez-cash-payment-gateway-for-woocommerce.zip
-        asset_content_type: application/zip
+        GH_TOKEN: ${{ github.token }}
+      run: gh release upload "${{ github.event.release.tag_name }}" dialog-ez-cash-payment-gateway-for-woocommerce.zip --clobber
