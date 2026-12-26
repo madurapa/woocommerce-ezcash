@@ -1,13 +1,15 @@
 == Dialog eZ Cash payment gateway for Woocommerce ==
 
+<!-- only:wp -->
 Contributors: maduka
 Tags: ezcash, woocommerce, dialog, etisalat, hutch
 Requires at least: 4.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
+<!-- /only:wp -->
 
 Dialog eZ Cash WooCommerce Payment Gateway allows you to accept payments via Dialog, Etisalat, and Hutch mobile phones.
 
@@ -93,7 +95,7 @@ _You can select the radio button next to eZ Cash from the list of payment gatewa
 
 == Frequently Asked Questions ==
 
- What Do I Need To Use The Plugin 
+= What Do I Need To Use The Plugin =
 
 1. You need to have the WooCommerce plugin installed and activated on your WordPress site.
 2. You need to open a merchant account on [eZ Cash](http://www.ezcash.lk)
@@ -117,48 +119,44 @@ _You can select the radio button next to eZ Cash from the list of payment gatewa
 
 == Changelog ==
 
-= 1.0.8 =
-Release Date: December 26, 2026
+= 1.0.10 - December 26, 2026 =
 
-* Tested with the latest WordPress (7.2)
+* Fix: readme.txt now uses WordPress.org standardized format — Screenshots section, FAQ items as `= Question =`, changelog as `= Version - Date =`.
 
-= 1.0.9 =
-Release Date: December 26, 2026
+= 1.0.9 - December 26, 2026 =
 
 * Security: response_page() now validates the decrypted bank receipt (payload must contain at least 6 fields, transaction id/amount type-checked) and only processes receipts for orders of this gateway that are still pending/on-hold; already completed/failed orders are ignored, preventing replayed or duplicate receipts. receipt_page() also guards against a missing order key.
 
-= 1.0.7 =
-Release Date: June 15, 2021
+= 1.0.8 - December 26, 2026 =
+
+* Tested with the latest WordPress (7.2)
+
+= 1.0.7 - June 15, 2021 =
 
 * Fixed Warning and Error messages CSS issue.
 * Set Warning and Error messages only appear if the plugin enabled.
 
-= 1.0.6 =
-Release Date: June 14, 2021
+= 1.0.6 - June 14, 2021 =
 
 * Fixed PUBLIC and PRIVATE keys malformed issue.
 * Fixed not showing notice message when the payment has been failed.
 * Fixed get total order amount method.
 
-= 1.0.5 =
-Release Date: September 15, 2020
+= 1.0.5 - September 15, 2020 =
 
 * Fixed a minor bug
 * Tested with the latest WordPress and WooCommerce
 
-= 1.0.4 =
-Release Date: June 21, 2020
+= 1.0.4 - June 21, 2020 =
 
 * Fixed missing PUBLIC and PRIVATE key templates
 * Tested with the latest WordPress and WooCommerce
 
-= 1.0.3 =
-Release Date: June 01, 2017
+= 1.0.3 - June 01, 2017 =
 
 * Added more Sri Lankan rupee codes besides the standard ISO code as some plugins required
 
-= 1.0.2 =
-Release Date: February 26, 2017
+= 1.0.2 - February 26, 2017 =
 
 * First release
 
