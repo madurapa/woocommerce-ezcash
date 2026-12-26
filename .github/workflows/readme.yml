@@ -27,5 +27,5 @@ jobs:
           git config --global user.name 'Maduka Jayalath'
           git config --global user.email 'madurapa@users.noreply.github.com'
           git add readme.txt
-          git commit -am "Update readme.txt"
+          git commit -am "Update readme.txt" || echo "No readme.txt changes to commit"
           git push
