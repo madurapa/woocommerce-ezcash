@@ -117,47 +117,47 @@ _You can select the radio button next to eZ Cash from the list of payment gatewa
 
 == Changelog ==
 
-__1.0.8__  
+= 1.0.8 =
 Release Date: December 26, 2026
 
 * Tested with the latest WordPress (7.2)
 
-__1.0.9__  
+= 1.0.9 =
 Release Date: December 26, 2026
 
 * Security: response_page() now validates the decrypted bank receipt (payload must contain at least 6 fields, transaction id/amount type-checked) and only processes receipts for orders of this gateway that are still pending/on-hold; already completed/failed orders are ignored, preventing replayed or duplicate receipts. receipt_page() also guards against a missing order key.
 
-__1.0.7__  
+= 1.0.7 =
 Release Date: June 15, 2021
 
 * Fixed Warning and Error messages CSS issue.
 * Set Warning and Error messages only appear if the plugin enabled.
 
-__1.0.6__  
+= 1.0.6 =
 Release Date: June 14, 2021
 
 * Fixed PUBLIC and PRIVATE keys malformed issue.
 * Fixed not showing notice message when the payment has been failed.
 * Fixed get total order amount method.
 
-__1.0.5__  
+= 1.0.5 =
 Release Date: September 15, 2020
 
 * Fixed a minor bug
 * Tested with the latest WordPress and WooCommerce
 
-__1.0.4__  
+= 1.0.4 =
 Release Date: June 21, 2020
 
 * Fixed missing PUBLIC and PRIVATE key templates
 * Tested with the latest WordPress and WooCommerce
 
-__1.0.3__  
+= 1.0.3 =
 Release Date: June 01, 2017
 
 * Added more Sri Lankan rupee codes besides the standard ISO code as some plugins required
 
-__1.0.2__  
+= 1.0.2 =
 Release Date: February 26, 2017
 
 * First release
